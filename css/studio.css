@@ -857,6 +857,7 @@ textarea:focus-visible {
   min-height: 0;
   background: var(--bg-stage);
   overflow: hidden;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -868,6 +869,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  overscroll-behavior: none;
   cursor: grab;
   touch-action: none;
 }

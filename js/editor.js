@@ -206,10 +206,48 @@
 
     /* ---------- Pointer Events (Pan / Zoom / Drag) ---------- */
     function bindViewportEvents() {
+      let gestureBaseScale = null;
+
       deps.viewportEl.addEventListener('wheel', (e) => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
-        zoomAt(factor, e.clientX, e.clientY);
+        const modeScale = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 320 : 1);
+        const dx = e.deltaX * modeScale;
+        const dy = e.deltaY * modeScale;
+
+        if (e.ctrlKey || e.metaKey) {
+          // Trackpad pinch-to-zoom (Chrome/Firefox/Safari) or Cmd/Ctrl + wheel:
+          // smooth exponential cursor-centered zoom (skip if Safari GestureEvent is active)
+          if (gestureBaseScale !== null) return;
+          const clampedDy = Math.max(-60, Math.min(60, dy));
+          const factor = Math.exp(-clampedDy * 0.01);
+          zoomAt(factor, e.clientX, e.clientY);
+        } else {
+          // Native MacBook trackpad two-finger swipe = smooth 2D panning
+          view.x -= dx;
+          view.y -= dy;
+          applyTransform();
+        }
+      }, { passive: false });
+
+      // Native macOS Safari trackpad pinch-to-zoom (prevents full-page browser zoom)
+      deps.viewportEl.addEventListener('gesturestart', (e) => {
+        e.preventDefault();
+        gestureBaseScale = view.scale;
+      }, { passive: false });
+
+      deps.viewportEl.addEventListener('gesturechange', (e) => {
+        e.preventDefault();
+        if (gestureBaseScale === null) gestureBaseScale = view.scale;
+        const targetScale = Math.max(0.2, Math.min(4.0, gestureBaseScale * (e.scale || 1)));
+        const factor = targetScale / view.scale;
+        if (Number.isFinite(factor) && factor > 0) {
+          zoomAt(factor, e.clientX, e.clientY);
+        }
+      }, { passive: false });
+
+      deps.viewportEl.addEventListener('gestureend', (e) => {
+        e.preventDefault();
+        gestureBaseScale = null;
       }, { passive: false });
 
       deps.viewportEl.addEventListener('pointerdown', (e) => {
@@ -1413,6 +1451,7 @@
       redo,
       fitToViewport,
       zoomAt,
+      getView: () => ({ x: view.x, y: view.y, scale: view.scale }),
       applyTransform,
       getSelection,
       setSelection,
