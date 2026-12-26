@@ -1,0 +1,18 @@
+# Plaintext datasets (encrypted data/studio.enc.json is what ships)
+data/atlas_pathways.json
+data/chem_structures.json
+data/d39_cazy.json
+data/d39_db_reconciliation.json
+data/d39_genes.json
+data/d39_glycan_pathways.json
+data/d39_pathways_kegg.json
+data/d39_reactions.json
+data/presets_featured.json
+data/raw/
+
+# Test artifacts & local caches
+tests/output/
+scripts/__pycache__/
+__pycache__/
+*.pyc
+.DS_Store

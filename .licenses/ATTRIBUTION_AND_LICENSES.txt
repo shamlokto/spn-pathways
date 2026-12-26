@@ -1,0 +1,94 @@
+Streptococcus pneumoniae D39 Pathway Studio — Data Attribution & Licenses
+=========================================================================
+
+Generated: 2026-12-25
+Project:   spn-pathways (Streptococcus pneumoniae D39 metabolic & CAZyme atlas)
+
+This project aggregates public biochemical annotations, chemical structure
+depictions, and carbohydrate-active enzyme metadata for non-commercial
+scientific research and educational use. All upstream resources remain the
+property of their respective copyright holders and are governed by the licenses
+listed below.
+
+1. RDKit (Open-Source Cheminformatics Software)
+   - License: BSD 3-Clause License
+   - Copyright: (c) 2006–2026 Greg Landrum and RDKit contributors
+   - URL: https://www.rdkit.org/
+   - Usage: 2D molecular coordinate layout (CoordGen / RDDepictor), ACS-1996
+     monochrome vector SVG rendering (noFreetype=True live <text> output),
+     formula/charge calculation, and on-demand SMILES depiction.
+   - Summary: Redistribution and use in source and binary forms, with or without
+     modification, are permitted provided that copyright notices and disclaimers
+     are retained.
+
+2. KEGG (Kyoto Encyclopedia of Genes and Genomes)
+   - Provider: Kanehisa Laboratories, Bioinformatics Center, Kyoto University
+   - License: Academic/non-commercial access via the KEGG REST API; commercial
+     redistribution or bulk mirroring requires a license from Pathway Solutions.
+   - URL: https://www.kegg.jp/
+   - Citation: Kanehisa M, Goto S. KEGG: Kyoto Encyclopedia of Genes and
+     Genomes. Nucleic Acids Res. 2000;28(1):27–30.
+   - Usage: S. pneumoniae D39 (organism code: spd; T00496) gene/KO/reaction
+     cross-links, pathway KGML layouts, RCLASS reactant pairs, compound MOL
+     files, and compound identifiers (Cxxxxx).
+
+3. CAZy (Carbohydrate-Active enZymes Database)
+   - Provider: AFMB / CNRS & Aix-Marseille University
+   - License: Free for academic and non-commercial research with citation;
+     no unauthorized scraping or circumvention of access controls.
+   - URL: https://www.cazy.org/
+   - Citation: Drula E, Garron ML, Dogan S, Lombard V, Henrissat B, Terrapon N.
+     The carbohydrate-active enzyme database: functions and literature.
+     Nucleic Acids Res. 2022;50(D1):D571–D577.
+   - Usage: GH, GT, PL, CE, AA, and CBM family classifications, catalytic
+     mechanism annotations (retaining / inverting / lyase / deacetylase), and
+     structural fold metadata for S. pneumoniae D39 (CP000410 / UP000001452).
+
+4. Rhea (Expert-Curated Biochemical Reactions) & ChEBI (Chemical Entities of
+   Biological Interest)
+   - Provider: SIB Swiss Institute of Bioinformatics (Rhea) & EMBL-EBI (ChEBI)
+   - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+   - URLs: https://www.rhea-db.org/ | https://www.ebi.ac.uk/chebi/
+   - Citations:
+     * Bansal P et al. Rhea, the reaction knowledgebase in 2022.
+       Nucleic Acids Res. 2022;50(D1):D693–D700.
+     * Hastings J et al. ChEBI in 2016: Improved services and an expanding
+       collection of metabolites. Nucleic Acids Res. 2016;44(D1):D1214–D1219.
+   - Usage: Balanced biochemical reaction equations, Rhea reaction IDs
+     (RHEA:xxxxx), ChEBI compound identifiers, and pH 7.3–7.4 reference
+     ionization states.
+
+5. PubChem
+   - Provider: National Center for Biotechnology Information (NCBI), NLM, NIH
+   - License: Public domain (U.S. Government work) for NCBI-authored data;
+     third-party contributor records may carry source-specific terms.
+   - URL: https://pubchem.ncbi.nlm.nih.gov/
+   - Citation: Kim S et al. PubChem 2023 update. Nucleic Acids Res.
+     2023;51(D1):D1373–D1380.
+   - Usage: Supplementary SMILES and synonym resolution for chemical depiction
+     when missing from KEGG/ChEBI records.
+
+6. UniProtKB (Universal Protein Resource)
+   - Provider: UniProt Consortium (EMBL-EBI, SIB, PIR)
+   - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+   - URL: https://www.uniprot.org/
+   - Citation: The UniProt Consortium. UniProt: the Universal Protein
+     Knowledgebase in 2023. Nucleic Acids Res. 2023;51(D1):D523–D531.
+   - Usage: S. pneumoniae D39 reference proteome (UP000001452) protein names,
+     gene symbols, EC numbers, catalytic activity Rhea cross-references,
+     CAZy cross-references, transmembrane helix (TRANSMEM) counts, signal
+     peptide flags, and subcellular localization metadata.
+
+7. SNFG (Symbol Nomenclature for Glycans)
+   - Provider: NCBI / GlyGen / GlyCosmos SNFG Discussion Group
+   - License: Open community standard (publicly reusable with citation).
+   - URL: https://www.ncbi.nlm.nih.gov/glycans/snfg.html
+   - Citation: Neelamegham S et al. Updates to the Symbol Nomenclature for
+     Glycans guidelines. Glycobiology. 2019;29(9):620–624.
+   - Usage: Monosaccharide shape/color symbol metadata for CPS/TA glycans and
+     nucleotide-sugar donors.
+
+8. Reference Figure Style (Fig. S13)
+   - Visual style, layout geometry, palette constants, and pathway organization
+     for the featured templates (Fig. S13A, Fig. S13C) are modeled after the
+     user-provided S. pneumoniae D39 Figure S13 reference illustration.

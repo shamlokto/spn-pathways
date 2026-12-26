@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D39 Pathway Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231E293B'/%3E%3Cpath d='M3 11L8 4l5 7' fill='none' stroke='%2300BCF2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='4' r='1.6' fill='%23F3352F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body class="is-locked">
+  <!-- AES-256-GCM Lab Password Gate -->
+  <div class="gate" id="gate">
+    <form class="gatebox" id="gateform" autocomplete="off">
+      <div class="gate-title">D39 Pathway Studio</div>
+      <p class="gate-blurb"><em>Streptococcus pneumoniae</em> D39 biochemical &amp; CAZy pathway atlas (1,485 unified reactions, 61 zero-overlap maps, 1,415 pH 7.4 vector structures).</p>
+      <label class="gate-label" for="gatepw">Lab password</label>
+      <input class="gate-input" id="gatepw" type="password" autocomplete="current-password" spellcheck="false" placeholder="Enter password">
+      <button class="primary-btn gate-submit" type="submit">Unlock Studio</button>
+      <p class="gate-note" id="gatenote" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="studio-shell" id="studio-shell">
+    <!-- Top Control Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-group topbar-left">
+        <button type="button" class="icon-btn" id="btn-toggle-drawer" title="Toggle sidebar" aria-label="Toggle drawer" aria-expanded="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.5"></rect>
+            <line x1="6" y1="2.5" x2="6" y2="13.5"></line>
+          </svg>
+        </button>
+        <div class="brand-block">
+          <span class="brand-title">D39 Pathway Studio</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="active-pathway-name" id="active-pathway-name">Aspartate-Family Amino Acids</span>
+        </div>
+      </div>
+
+      <div class="topbar-group topbar-center">
+        <div class="segmented" role="group" aria-label="Cofactor display mode" id="cofactor-mode-group">
+          <button type="button" class="seg-btn is-active" data-cofactor-mode="minimal" title="Hide cofactor arcs">Minimal</button>
+          <button type="button" class="seg-btn" data-cofactor-mode="curved" title="Show artistic curved cofactor arcs with labels">Curved</button>
+          <button type="button" class="seg-btn" data-cofactor-mode="structures" title="Show curved cofactor arcs with 2D chemical structures">Structures</button>
+        </div>
+
+        <button type="button" class="tool-btn is-hidden" id="btn-cofactor-detail" title="Toggle compact vs full-atom cofactor structures" aria-pressed="false">Compact</button>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <button type="button" class="tool-btn" id="btn-toggle-cazy" title="Show CAZy family and mechanism chips" aria-pressed="false">CAZy</button>
+        <button type="button" class="tool-btn" id="btn-toggle-expand" title="Expand or collapse multi-step lumped branches" aria-pressed="false">Steps</button>
+        <button type="button" class="tool-btn" id="btn-toggle-membrane" title="Show or hide phospholipid bilayer" aria-pressed="true">Membrane</button>
+        <button type="button" class="tool-btn" id="btn-toggle-snap" title="Snap dragged elements to 10 px grid" aria-pressed="false">Snap</button>
+      </div>
+
+      <div class="topbar-group topbar-right">
+        <button type="button" class="icon-btn" id="btn-undo" title="Undo (Cmd+Z)" aria-label="Undo" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4L2 7l3 3"></path>
+            <path d="M2 7h7a4 4 0 0 1 0 8H7"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-redo" title="Redo (Cmd+Shift+Z)" aria-label="Redo" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4l3 3-3 3"></path>
+            <path d="M14 7H7a4 4 0 0 0 0 8h2"></path>
+          </svg>
+        </button>
+
+        <div class="zoom-controls" role="group" aria-label="Zoom">
+          <button type="button" class="icon-btn" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="3" y1="8" x2="13" y2="8"></line>
+            </svg>
+          </button>
+          <span class="zoom-readout" id="zoom-readout">100%</span>
+          <button type="button" class="icon-btn" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="8" y1="3" x2="8" y2="13"></line>
+              <line x1="3" y1="8" x2="13" y2="8"></line>
+            </svg>
+          </button>
+          <button type="button" class="tool-btn" id="btn-zoom-fit" title="Fit pathway to viewport (Cmd+0)">Fit</button>
+        </div>
+
+        <div class="export-menu-wrap">
+          <button type="button" class="primary-btn" id="btn-export-menu" aria-haspopup="true" aria-expanded="false">
+            <span>Export</span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6l4 4 4-4"></path>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="export-dropdown" role="menu" hidden>
+            <button type="button" class="dropdown-item" data-export="svg" role="menuitem">
+              <span>Export SVG</span>
+              <span class="dropdown-hint">Illustrator</span>
+            </button>
+            <button type="button" class="dropdown-item" data-export="pdf" role="menuitem">
+              <span>Export PDF</span>
+              <span class="dropdown-hint">Vector</span>
+            </button>
+            <button type="button" class="dropdown-item" data-export="png" role="menuitem">
+              <span>Export PNG</span>
+              <span class="dropdown-hint">600 DPI</span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button type="button" class="dropdown-item" data-export="json" role="menuitem">
+              <span>Save JSON</span>
+              <span class="dropdown-hint">Editable</span>
+            </button>
+            <button type="button" class="dropdown-item" data-export="load-json" role="menuitem">
+              <span>Load JSON</span>
+              <span class="dropdown-hint">Open file</span>
+            </button>
+          </div>
+          <input type="file" id="input-load-json" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Zone Workspace -->
+    <div class="workspace">
+      <div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
+
+      <!-- Left Collapsible Sidebar (3 Tabs: Pathways | Databases | Build) -->
+      <aside class="drawer-left" id="drawer-left" aria-label="Pathways, databases, and builder">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-tab="pathways" id="tab-pathways">Pathways</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-tab="databases" id="tab-databases">Databases</button>
+          <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-tab="build" id="tab-build">Build</button>
+        </div>
+
+        <!-- Tab 1: Pathways (7 Collapsible Biological Chapters) -->
+        <div class="drawer-panel is-active" id="panel-pathways" role="tabpanel" aria-labelledby="tab-pathways">
+          <div class="drawer-search-wrap">
+            <input type="search" class="field-input" id="atlas-search" placeholder="Filter pathways by name or enzyme..." aria-label="Filter pathways">
+          </div>
+          <div class="drawer-scroll" id="pathways-chapters"></div>
+          <div class="drawer-footer-status" id="data-status-note">Loading catalog…</div>
+        </div>
+
+        <!-- Tab 2: Databases & Literature Reconciliation -->
+        <div class="drawer-panel" id="panel-databases" role="tabpanel" aria-labelledby="tab-databases" hidden>
+          <div class="db-panel-top">
+            <div class="db-summary-grid" id="db-summary-grid"></div>
+            <div class="subtab-row" role="group" aria-label="Database views">
+              <button type="button" class="subtab-btn is-active" data-db-view="adjudications">Adjudications</button>
+              <button type="button" class="subtab-btn" data-db-view="reactions">Reactions</button>
+              <button type="button" class="subtab-btn" data-db-view="cazy">CAZy</button>
+            </div>
+            <input type="search" class="field-input" id="db-search" placeholder="Search conflicts, Rhea, BiGG, EC..." aria-label="Search databases">
+          </div>
+
+          <div class="drawer-scroll">
+            <div id="db-view-adjudications">
+              <div class="catalog-list catalog-list-tall" id="list-adjudications"></div>
+            </div>
+
+            <div id="db-view-reactions" hidden>
+              <div class="filter-row" style="margin-bottom:6px;">
+                <select class="field-select" id="db-filter-source" aria-label="Filter by database">
+                  <option value="">All databases</option>
+                  <option value="KEGG">KEGG</option>
+                  <option value="Rhea">Rhea / UniProt</option>
+                  <option value="iDS372">iDS372</option>
+                  <option value="ModelSEED">ModelSEED</option>
+                  <option value="MetaCyc">MetaCyc</option>
+                  <option value="CAZy">CAZy</option>
+                </select>
+                <select class="field-select" id="db-filter-status" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option value="multi_db_consensus">Consensus</option>
+                  <option value="literature_verified_addition">Verified add</option>
+                  <option value="literature_corrected">Corrected</option>
+                  <option value="transport_curated">Transport</option>
+                </select>
+              </div>
+              <div class="search-meta" id="db-rxn-count" style="margin-bottom:4px;"></div>
+              <div class="catalog-list catalog-list-tall" id="list-db-reactions"></div>
+            </div>
+
+            <div id="db-view-cazy" hidden>
+              <div class="filter-row">
+                <select class="field-select" id="cazy-class-filter" aria-label="Filter CAZy class">
+                  <option value="">All classes</option>
+                  <option value="GH">GH</option>
+                  <option value="GT">GT</option>
+                  <option value="PL">PL</option>
+                  <option value="CE">CE</option>
+                  <option value="CBM">CBM</option>
+                </select>
+                <select class="field-select" id="cazy-mech-filter" aria-label="Filter CAZy mechanism">
+                  <option value="">All mechanisms</option>
+                  <option value="inverting">Inverting</option>
+                  <option value="retaining">Retaining</option>
+                  <option value="lyase">Lyase</option>
+                  <option value="deacetylase">Deacetylase</option>
+                </select>
+              </div>
+              <div class="search-meta" id="cazy-enzyme-count" style="margin-bottom:4px;"></div>
+              <div class="catalog-list catalog-list-tall" id="list-cazy-catalog"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Custom Pathway Builder -->
+        <div class="drawer-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden>
+          <div class="drawer-scroll">
+            <section class="drawer-section">
+              <div class="section-heading">Add Reaction</div>
+              <input type="search" class="field-input" id="build-search" placeholder="spd_1853, SPV_, spr, AckA, Rhea..." aria-label="Search D39 genes, EC, CAZy, BiGG, Rhea, or metabolites">
+              <div class="search-meta" id="build-search-meta">Search gene, locus tag, EC, CAZy, or metabolite.</div>
+              <div class="catalog-list" id="build-search-results"></div>
+            </section>
+
+            <section class="drawer-section">
+              <div class="section-heading">Trace Pathway</div>
+              <div class="stack-sm">
+                <label class="field-label">
+                  <span>Start metabolite</span>
+                  <input type="text" class="field-input" id="trace-start" list="compound-datalist" placeholder="e.g. L-aspartate">
+                </label>
+                <label class="field-label">
+                  <span>End metabolite</span>
+                  <input type="text" class="field-input" id="trace-end" list="compound-datalist" placeholder="e.g. L-lysine">
+                </label>
+                <button type="button" class="secondary-btn" id="btn-trace-pathway">Trace pathway</button>
+                <div class="muted-note" id="trace-status"></div>
+              </div>
+              <datalist id="compound-datalist"></datalist>
+            </section>
+
+            <section class="drawer-section">
+              <div class="section-heading">Add Element</div>
+              <div class="element-grid">
+                <button type="button" class="elem-btn" data-add="node">Metabolite</button>
+                <button type="button" class="elem-btn" data-add="arrow">Arrow</button>
+                <button type="button" class="elem-btn" data-add="transporter">Transporter</button>
+                <button type="button" class="elem-btn" data-add="sage-box">Sage box</button>
+                <button type="button" class="elem-btn" data-add="region">Region box</button>
+                <button type="button" class="elem-btn" data-add="annotation">Header text</button>
+                <button type="button" class="elem-btn" data-add="membrane">Toggle membrane</button>
+                <button type="button" class="elem-btn" data-add="new-canvas">Blank canvas</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dominant White Publication Canvas -->
+      <main class="canvas-stage" id="canvas-stage" aria-label="Pathway canvas">
+        <div class="canvas-viewport" id="canvas-viewport">
+          <div class="canvas-sheet" id="canvas-sheet">
+            <svg id="pathway-svg" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1100 760" width="1100" height="760" role="img" aria-label="Metabolic pathway diagram">
+              <defs id="svg-defs"></defs>
+              <g id="background_compartments"></g>
+              <g id="membrane_bilayer"></g>
+              <g id="regions"></g>
+              <g id="reaction_arrows"></g>
+              <g id="transporters"></g>
+              <g id="cofactor_arcs"></g>
+              <g id="chem_structures"></g>
+              <g id="cofactor_structures"></g>
+              <g id="labels_and_annotations"></g>
+              <g id="editor_overlays"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="canvas-footer-pill" id="canvas-status-pill" aria-live="polite">
+          <span id="status-summary">Loading pathways…</span>
+        </div>
+
+        <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+      </main>
+
+      <!-- Slide-Over Contextual Right Inspector -->
+      <aside class="inspector-right" id="inspector-right" aria-label="Element inspector" hidden>
+        <div class="inspector-header">
+          <span class="inspector-title" id="inspector-title">Inspector</span>
+          <button type="button" class="icon-btn" id="btn-close-inspector" title="Close inspector (Esc)" aria-label="Close inspector">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="4" y1="4" x2="12" y2="12"></line>
+              <line x1="12" y1="4" x2="4" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="inspector-body" id="inspector-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="print-root" aria-hidden="true"></div>
+
+  <script src="js/gate.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
