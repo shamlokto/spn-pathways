@@ -1300,24 +1300,158 @@ def verify_featured_loci(
 # ---------------------------------------------------------------------------
 # Topological Layered Sugiyama Grid Layout for KEGG Atlas Maps (v2)
 # ---------------------------------------------------------------------------
+# Canonical biochemical short labels (1-2 lines, never truncated mid-word) for verbose KEGG IUPAC names
+CANONICAL_CPD_LABELS: dict[str, str] = {
+    # Riboflavin (spd00740)
+    "C01268": "5-Amino-6-(5'-P-ribosyl-\namino)uracil",
+    "C01304": "2,5-Diamino-6-(5-P-ribosyl-\namino)pyrimidin-4-one",
+    "C04332": "6,7-Dimethyl-8-ribityl-\nlumazine (DMRL)",
+    "C04454": "5-Amino-6-(5'-P-ribityl-\namino)uracil (5-A-RU-5P)",
+    "C04732": "5-Amino-6-ribitylamino-\nuracil (5-A-RU)",
+    "C15556": "L-3,4-Dihydroxy-2-butanone\n4-phosphate (DHBP)",
+    # Peptidoglycan & Undecaprenyl (spd00550 / spd00900 / spd00520 / spd00541)
+    "C00043": "UDP-GlcNAc",
+    "C00357": "GlcNAc-6-P",
+    "C00446": "α-D-Galactose 1-P",
+    "C00688": "dTDP-4-dehydro-\nβ-L-rhamnose",
+    "C00692": "UDP-MurNAc-L-Ala-\nD-Glu",
+    "C01212": "UDP-MurNAc-L-Ala",
+    "C04257": "ManNAc-6-P",
+    "C04260": "O-D-Alanyl-poly-\n(ribitol-P)",
+    "C04501": "GlcNAc-1-P",
+    "C04574": "Undecaprenyl-PP\n(Und-PP)",
+    "C04613": "UDP-2-acetamido-4-keto-\n2,6-dideoxy-Glc",
+    "C04631": "UDP-GlcNAc-enolpyruvate\n(UDP-GlcNAc-EP)",
+    "C04702": "UDP-MurNAc-pentapeptide\n(L-Lys)",
+    "C04851": "Lipid I (L-Lys)\n(Und-PP-MurNAc-5P)",
+    "C04877": "UDP-MurNAc-tripeptide\n(meso-DAP)",
+    "C04882": "UDP-MurNAc-pentapeptide\n(meso-DAP)",
+    "C05892": "UDP-MurNAc-tripeptide\n(L-Lys)",
+    "C05893": "Lipid II (L-Lys)\n(Und-PP-MurNAc-GlcNAc)",
+    "C05894": "Lipid II (D-iGln, L-Lys)",
+    "C05897": "Lipid I (meso-DAP)",
+    "C05898": "Lipid II (meso-DAP)",
+    "C06156": "α-D-Glucosamine 1-P",
+    "C06376": "GalNAc-6-P",
+    "C17549": "Lipid II (L-Lys-\nL-Ala-L-Ala)",
+    "C17550": "Lipid II (L-Lys-L-Ala)",
+    "C17556": "Undecaprenyl-P\n(Und-P)",
+    "C17558": "Undecaprenol",
+    "C22575": "UDP-AATGal",
+    # Purine & Pyrimidine (spd00230 / spd00240)
+    "C00119": "PRPP",
+    "C04051": "AICAR base\n(5-Amino-4-ICA)",
+    "C04376": "5'-P-Ribosyl-N-formyl-\nglycinamide (FGAR)",
+    "C04640": "5'-P-Ribosyl-N-formyl-\nglycinamidine (FGAM)",
+    "C04677": "AICAR (ZMP)",
+    "C04734": "FAICAR",
+    "C04751": "CAIR",
+    "C04823": "SAICAR",
+    "C11038": "5-hm-dCDP",
+    "C11039": "5-hm-dCTP",
+    "C15667": "N5-CAIR",
+    "C22395": "N6-Succino-2-amino-\ndAMP",
+    # Folate, Thiamine, Lipoate, CoA, B6 (spd00670 / spd00730 / spd00750 / spd00770 / spd00785 / spd00790)
+    "C00143": "5,10-CH2-THF",
+    "C00445": "5,10-CH+-THF",
+    "C01279": "HMP (4-Amino-5-hm-\n2-methylpyrimidine)",
+    "C01300": "6-Hydroxymethyl-\n7,8-dihydropterin",
+    "C04079": "N-(R)-Pantothenoyl-\nL-cysteine",
+    "C04294": "HET (4-Methyl-5-\nhydroxyethylthiazole)",
+    "C04327": "HET-P (Thiazole-P)",
+    "C04352": "(R)-4'-Phosphopantothenoyl-\nL-cysteine",
+    "C04556": "HMP-P",
+    "C04752": "HMP-PP",
+    "C04807": "6-Hydroxymethyl-7,8-\ndihydropterin-PP",
+    "C04895": "7,8-Dihydroneopterin\n3'-triphosphate",
+    "C05125": "2-(α-Hydroxyethyl)-TPP",
+    "C05922": "Formamidopyrimidine\nNTP",
+    "C05923": "2,5-Diaminopyrimidine\nNTP",
+    "C06055": "O-Phospho-4-hydroxy-\nL-threonine",
+    "C06148": "2,5-Diamino-6-(5'-PPP-\nribosylamino)-4-oxopyr.",
+    "C15973": "E2-Dihydrolipoyl-Lys",
+    "C16255": "E2-S-Acetyldihydro-\nlipoyl-Lys",
+    "C20247": "cTHZ-P (Carboxy-\nthiazole-P)",
+    "C20267": "4-Amino-5-aminomethyl-\n2-methylpyrimidine",
+    "C22160": "E2-N6-Octanoyl-Lys",
+    # Central, Amino Acid, Shikimate, Lipid, Sugar
+    "C00204": "2-Keto-3-deoxy-\nD-gluconate (KDG)",
+    "C00236": "1,3-Bisphospho-\nD-glycerate",
+    "C00356": "HMG-CoA",
+    "C00448": "Farnesyl-PP (FPP)",
+    "C00671": "(S)-3-Methyl-2-\noxopentanoate",
+    "C00680": "meso-2,6-DAP",
+    "C00681": "1-Acyl-sn-glycerol\n3-phosphate",
+    "C00689": "Trehalose 6-P",
+    "C01233": "sn-Glycero-3-\nphosphoethanolamine",
+    "C01235": "α-D-Gal-(1→3)-\nmyo-inositol",
+    "C01236": "6-P-D-Glucono-\n1,5-lactone",
+    "C01269": "EPSP",
+    "C01302": "CdRP (1-(2-Carboxy-\nphenylamino)-1-deoxy-Ru5P)",
+    "C03692": "1,2-Diacyl-3-β-D-\nGal-sn-glycerol",
+    "C03912": "(S)-1-Pyrroline-\n5-carboxylate (P5C)",
+    "C03972": "2,3,4,5-Tetrahydro-\ndipicolinate",
+    "C04181": "3-Hydroxy-3-methyl-\n2-oxobutanoate",
+    "C04236": "(2S)-2-Isopropyl-\n3-oxosuccinate",
+    "C04272": "(R)-2,3-Dihydroxy-\n3-methylbutanoate",
+    "C04281": "L-1-Pyrroline-3-OH-\n5-carboxylate",
+    "C04302": "N-(5-P-D-Ribosyl)-\nanthranilate (PRA)",
+    "C04390": "N6-Acetyl-LL-2,6-DAP",
+    "C04421": "N-Succinyl-LL-2,6-DAP",
+    "C04442": "KDPG (2-Keto-3-deoxy-\n6-P-gluconate)",
+    "C04462": "N-Succinyl-2-L-amino-\n6-oxopimelate",
+    "C04534": "Cellobiose 6'-P",
+    "C04691": "DAHP (3-Deoxy-D-arabino-\nheptulosonate 7-P)",
+    "C05401": "3-β-D-Galactosyl-\nsn-glycerol",
+    "C05404": "Raffinose / Gal2-Glc",
+    "C05539": "N-Acetyl-L-2-amino-\n6-oxopimelate",
+    "C06006": "(S)-2-Aceto-2-\nhydroxybutanoate",
+    "C06007": "(R)-2,3-Dihydroxy-\n3-methylpentanoate",
+    "C06364": "1,2-Diacyl-3-α-D-\nGlc-sn-glycerol",
+    "C14463": "(R)-3-Hydroxy-3-methyl-\n2-oxopentanoate",
+    "C14899": "3-Dehydro-L-gulonate\n6-phosphate",
+    "C20258": "(2S,4S)-4-Hydroxy-\n2,3,4,5-THDP (HTPA)",
+    "C22886": "N1-[(S)-3-Amino-3-\ncarboxypropyl]agmatine",
+}
+
+
+def _wrap_chem_label(name: str, max_line: int = 24) -> str:
+    """Losslessly wrap a chemical name onto 2-3 lines without ever truncating."""
+    # Clean standard carrier-protein brackets first
+    s = name.replace("[acyl-carrier protein]", "ACP").replace("[acp]", "ACP")
+    s = s.replace("[sulfur-carrier protein]", "SCP")
+    if len(s) <= max_line + 2:
+        return s
+    # Tokenize keeping hyphens attached to the preceding chunk
+    tokens = re.findall(r"[^\s-]+-?|\s+", s)
+    lines: list[str] = []
+    cur = ""
+    for tok in tokens:
+        if tok.isspace():
+            if cur and not cur.endswith(" "):
+                cur += " "
+            continue
+        if not cur:
+            cur = tok
+        elif len(cur.rstrip()) + len(tok) <= max_line:
+            cur += tok
+        else:
+            lines.append(cur.rstrip())
+            cur = tok
+    if cur.strip():
+        lines.append(cur.rstrip())
+    return "\n".join(lines)
+
+
 def _clean_cpd_label(cid: str, raw_name: str, compounds_meta: dict[str, Any]) -> str:
+    if cid in CANONICAL_CPD_LABELS:
+        return CANONICAL_CPD_LABELS[cid]
     meta = compounds_meta.get(cid)
     if meta and meta.get("name"):
         name = str(meta["name"]).strip()
     else:
         name = re.sub(r"^(cpd|dr|gl):", "", raw_name).split(";")[0].strip()
-    # Clean long IUPAC strings softly without ugly abrupt mid-word chop
-    if len(name) > 28:
-        words = name.replace("-", "- ").split()
-        out = ""
-        for w in words:
-            cand = (out + " " + w).strip().replace("- ", "-")
-            if len(cand) <= 26:
-                out = cand
-            else:
-                break
-        name = out if len(out) >= 10 else name[:26]
-    return name
+    return _wrap_chem_label(name, max_line=24)
 
 
 def _clean_kgml_gene_label(
@@ -1676,7 +1810,7 @@ def convert_kegg_atlas(
                     lbl,
                     x,
                     y,
-                    label_pos="bottom",
+                    label_pos="top" if (pw_id == "spd00670" and cpd == "C00143") else "bottom",
                     scale=0.68 if len(cpd_nodes_needed) > 20 else 0.76,
                     highlight_box=COLOR_SAGE if cpd in top_hubs else None,
                     box_pad_x=12,
